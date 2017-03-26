@@ -1,8 +1,13 @@
 # Conclusion
 
 Because `librosa` use `FFMPEG` backend while `torch audio` use `SoX` backend, there is a small difference in reading files with a start offset.
-So, convert all `mp3` with `sox input.mp3 output.mp3 trim 0` will do the trick.
 
+So, convert all `mp3` with following command will do the trick.
+```
+sox input.mp3 output.mp3 trim 0
+```
+
+Since `FFMPEG` seems counting `start` in, this will make librosa not able to tell the start point we want, and a small shift caused a large difference in amplitude. Convert them will be a temporal cure, but if we really look into the fine detail we will find that there is still a gap of values between the librosa and lua audio version. 
 
 # My attempts
 
@@ -16,8 +21,8 @@ Input #0, mp3, from 'fireworks_shift_1274_6.mp3':
 ```
 S**tty result.
 ```
-rosa.max=0.999969482422, rosa.min=-1.0, th.max=1.0, th.min=-1.0
-Path data/fireworks_shift_1274_6.mp3: rosa.shape=(89856,), th.shape=(89854,)
+rosa.max=0.999969482422, rosa.min=-1.0, lua.max=1.0, lua.min=-1.0
+Path data/fireworks_shift_1274_6.mp3: rosa.shape=(89856,), lua.shape=(89854,)
 Librosa:
 [ 0.          0.          0.         ...,  0.19934082  0.22732544
   0.21987915]
@@ -42,8 +47,8 @@ Input #0, mp3, from 'fire.mp3':
 ```
 Seems helped.
 ```
-rosa.max=0.999969482422, rosa.min=-1.0, th.max=0.956068873405, th.min=-1.0
-Path data/fire.mp3: rosa.shape=(90432,), th.shape=(90432,)
+rosa.max=0.999969482422, rosa.min=-1.0, lua.max=0.956068873405, lua.min=-1.0
+Path data/fire.mp3: rosa.shape=(90432,), lua.shape=(90432,)
 Librosa:
 [ 0.          0.          0.         ..., -0.00106812 -0.0007019
   0.00125122]
@@ -67,8 +72,8 @@ Input #0, mp3, from 'fire2.mp3':
 ```
 Oh, mono mode is closer.
 ```
-rosa.max=0.960571289062, rosa.min=-1.0, th.max=0.943222105503, th.min=-0.981544613838
-Path data/fire2.mp3: rosa.shape=(90432,), th.shape=(90432,)
+rosa.max=0.960571289062, rosa.min=-1.0, lua.max=0.943222105503, lua.min=-0.981544613838
+Path data/fire2.mp3: rosa.shape=(90432,), lua.shape=(90432,)
 Librosa:
 [ 0.          0.          0.         ...,  0.00140381  0.00143433
   0.0027771 ]
@@ -92,8 +97,8 @@ Input #0, mp3, from 'fire3.mp3':
 ```
 Sample rate is not helping.
 ```
-rosa.max=0.962280273438, rosa.min=-0.998626708984, th.max=0.975194513798, th.min=-0.960788428783
-Path data/fire3.mp3: rosa.shape=(179712,), th.shape=(179712,)
+rosa.max=0.962280273438, rosa.min=-0.998626708984, lua.max=0.975194513798, lua.min=-0.960788428783
+Path data/fire3.mp3: rosa.shape=(179712,), lua.shape=(179712,)
 Librosa:
 [  0.00000000e+00   0.00000000e+00   0.00000000e+00 ...,   0.00000000e+00
    0.00000000e+00   3.05175781e-05]
@@ -117,8 +122,8 @@ Input #0, mp3, from 'fire4.mp3':
 ```
 What is wrong with ffmpeg?
 ```
-rosa.max=0.999969482422, rosa.min=-1.0, th.max=1.0, th.min=-1.0
-Path data/fire4.mp3: rosa.shape=(88704,), th.shape=(88704,)
+rosa.max=0.999969482422, rosa.min=-1.0, lua.max=1.0, lua.min=-1.0
+Path data/fire4.mp3: rosa.shape=(88704,), lua.shape=(88704,)
 Librosa:
 [ 0.          0.          0.         ...,  0.19934082  0.22732544
   0.21987915]
@@ -140,8 +145,8 @@ Input #0, mp3, from 'fire5.mp3':
 ```
 OH MY! I guess this is it!
 ```
-rosa.max=0.999969482422, rosa.min=-1.0, th.max=1.0, th.min=-1.0
-Path data/fire5.mp3: rosa.shape=(91008,), th.shape=(90432,)
+rosa.max=0.999969482422, rosa.min=-1.0, lua.max=1.0, lua.min=-1.0
+Path data/fire5.mp3: rosa.shape=(91008,), lua.shape=(90432,)
 Librosa:
 [ 0.          0.          0.         ...,  0.00692749 -0.00219727
  -0.00576782]
